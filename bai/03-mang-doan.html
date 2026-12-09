@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. Tổng tiền tố và hiệu số — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 3. Tổng tiền tố và hiệu số</p>
+<h2>3. Tổng tiền tố và hiệu số <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">tiền tố 1D/2D · hiệu số · O(1) mỗi query</span></p>
+
+<p><b>Bài toán.</b> Cho mảng tĩnh, trả lời nhiều truy vấn "tổng trên đoạn <code>[l..r]</code>" (1D) hoặc "tổng trong hình chữ nhật" (2D). Ngược lại, cộng một hằng số lên cả đoạn cũng làm rất nhanh.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li><b>Tiền tố:</b> <code>pre[i]</code> = tổng của <code>a[1..i]</code>. Tổng đoạn là hiệu hai tiền tố — tiền xử lý O(n), hỏi O(1).</li>
+<li><b>2D:</b> <code>pre[i][j]</code> = tổng hình chữ nhật góc (1,1)→(i,j) = <code>a[i][j] + pre[i-1][j] + pre[i][j-1] - pre[i-1][j-1]</code>: cộng ô hiện tại, cộng vùng phía trên và bên trái, trừ phần chồng bị cộng hai lần ở góc (i-1, j-1).</li>
+<li><b>Hiệu số (ngược của tiền tố):</b> muốn cộng <code>v</code> lên <code>[l..r]</code>, chỉ cần <code>d[l] += v; d[r+1] -= v</code> rồi khôi phục mảng bằng tổng tiền tố của <code>d</code>.</li>
+</ul>
+<h3>Cách cài đặt (2D)</h3>
+<ol>
+<li>Đọc mảng theo chỉ số <b>1-based</b>.</li>
+<li>Dựng <code>pre</code> theo công thức bên dưới.</li>
+<li>Mỗi truy vấn: áp dụng nguyên tắc bao hàm–loại trừ bốn góc.</li>
+</ol>
+<pre><code>int main(){
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	int m, n, k;
+	if (!(cin &gt;&gt; m &gt;&gt; n)) return 0;
+	vector&lt;vector&lt;ll&gt;&gt; a(m + 2, vector&lt;ll&gt;(n + 2, 0));
+	vector&lt;vector&lt;ll&gt;&gt; pre(m + 2, vector&lt;ll&gt;(n + 2, 0));
+	for (int i = 1; i &lt;= m; i++) for (int j = 1; j &lt;= n; j++) cin &gt;&gt; a[i][j];
+	for (int i = 1; i &lt;= m; i++) for (int j = 1; j &lt;= n; j++) pre[i][j] = a[i][j] + pre[i-1][j] + pre[i][j-1] - pre[i-1][j-1];
+	cin &gt;&gt; k;
+	while (k--){
+		int x1, y1, x2, y2;
+		cin &gt;&gt; x1 &gt;&gt; y1 &gt;&gt; x2 &gt;&gt; y2;
+		ll ans = pre[x2][y2] - pre[x1-1][y2] - pre[x2][y1-1] + pre[x1-1][y1-1];
+		cout &lt;&lt; ans &lt;&lt; &quot;\n&quot;;
+	}
+}</code></pre>
+<h3>Hiệu số: cộng cả đoạn trước, khôi phục sau</h3>
+<p>Muốn cộng <code>v</code> lên đoạn <code>[l..r]</code> (thực hiện trước mọi truy vấn, 1-based):</p>
+<pre><code>ll d[100005] = {0};
+d[l] += v;
+d[r + 1] -= v; // dung mang du lon n+2 de chua r+1
+// sau khi ghi nhan moi doan, khoi phuc a bang tong tien to cua d:
+for (int i = 1; i &lt;= n; i++){
+	d[i] += d[i - 1];
+	a[i] += d[i];
+}</code></pre>
+<div class="note"><b>Ví dụ chạy tay (1D):</b> <code>a = [3,1,4,1,5]</code> → <code>pre = [0,3,4,8,9,14]</code>. Tổng <code>[2..4] = pre[4]-pre[1] = 9-3 = 6</code> (= 1+4+1 ✓).</div>
+<h3>Giới hạn của phương pháp</h3>
+<ul><li>Mảng phải <b>tĩnh</b>. Có cập nhật điểm ở giữa các truy vấn → BIT (mục 13) hoặc Segment Tree (mục 14).</li>
+<li>Hiệu số chỉ xử lý được trước mọi truy vấn (cộng loạt rồi khôi phục một lần).</li></ul>
+
+<div class="sim" data-sim="prefix"></div>
+<hr>
+<p class="pagenav"><a href="02-so-hoc.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="04-quay-lui.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 3/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

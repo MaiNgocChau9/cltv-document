@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10. Cầu và khớp (Tarjan) — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 10. Cầu và khớp (Tarjan)</p>
+<h2>10. Cầu và khớp (Tarjan) <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">num/low · DFS tree</span></p>
+
+<p><b>Bài toán.</b> Cho đồ thị vô hướng: cạnh nào bị xóa là đồ thị vỡ làm hai (cầu)? Đỉnh nào bị xóa là đồ thị tách ra (khớp)?</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Chạy DFS, ghi <code>num[u]</code> = thời điểm vào, <code>low[u]</code> = <code>num</code> nhỏ nhất tới được từ cây con của u: đi xuống theo các cạnh cây, rồi tối đa một <b>cạnh ngược</b> (back edge) lên đỉnh đã thăm. Nói ngắn: low[u] cho biết cây con của u "vòng lên" được cao tới đâu.</li>
+<li><b>Cầu:</b> cạnh cha–con <code>(u,v)</code> là cầu khi cây con của v không vòng lên được u hay trước u: <code>low[v] &gt; num[u]</code>.</li>
+<li><b>Khớp (u không phải gốc DFS):</b> <code>low[v] &gt;= num[u]</code> — cây con của v không lên được trên u thì mất u là mất cầu nối.</li>
+<li><b>Gốc DFS là trường hợp riêng:</b> là khớp khi có từ 2 cây con — vì các cây con chỉ nối qua gốc.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Đánh dấu <code>num[u] = low[u] = ++timer</code> khi vào.</li>
+<li>Gặp đỉnh kề <code>v</code> đã thăm (và không phải cha): <code>low[u] = min(low[u], num[v])</code> — đây là cạnh ngược duy nhất được phép,kéo low xuống.</li>
+<li>Gặp đỉnh con chưa thăm: đệ quy, <code>low[u] = min(low[u], low[v])</code>, rồi kiểm hai điều kiện trên.</li>
+<li>Bỏ qua cạnh về cha bằng tham số <code>p</code>; gốc của cây DFS truyền <code>p = -1</code> (đỉnh không có cha), và điều kiện khớp của gốc là <code>p == -1 &amp;&amp; children &gt; 1</code>.</li>
+</ol>
+<pre><code>int n, m;
+vector&lt;int&gt; a[100005];
+int num[100005], low[100005], timer;
+bool kh[100005];
+int cau;
+
+void dfs(int u, int p){
+	int children = 0;
+	num[u] = low[u] = ++timer;
+	for (int v : a[u]){
+		if (v == p) continue;
+		if (num[v]) low[u] = min(low[u], num[v]);
+		else{
+			dfs(v, u);
+			low[u] = min(low[u], low[v]);
+			children++;
+			if (low[v] &gt; num[u]) cau++;
+			if (p == -1 &amp;&amp; children &gt; 1) kh[u] = true; // goc: &gt;= 2 cay con
+			else if (p != -1 &amp;&amp; low[v] &gt;= num[u]) kh[u] = true;
+		}
+	}
+}</code></pre>
+<div class="note"><b>Vì sao gốc khác?</b> Gốc không có cạnh ngược lên trên, nên điều kiện <code>low[v] &gt;= num[u]</code> không áp dụng được — gốc tách đồ thị chính xác khi nó có ≥2 cây con độc lập.</div>
+<h3>Lưu ý</h3>
+<ul><li>Gọi <code>dfs(i, -1)</code> cho đỉnh gốc của mỗi thành phần liên thông.</li><li>Đa cạnh song song phá điều kiện <code>v == p</code>; đề có đa cạnh phải lưu id cạnh.</li></ul>
+
+<hr>
+<p class="pagenav"><a href="09-dsu.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="11-scc.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 10/18</p>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

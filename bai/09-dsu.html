@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9. DSU — hợp tập rời rạc — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 9. DSU — hợp tập rời rạc</p>
+<h2>9. DSU — hợp tập rời rạc <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">union–find · nối nhóm</span></p>
+
+<p><b>Bài toán.</b> Liên tục nối hai phần tử vào cùng một nhóm và hỏi hai phần tử có cùng nhóm không (kiểm tra liên thông động, nền của thuật toán Kruskal cho cây khung cực tiểu).</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Mỗi nhóm là một cây có gốc; gốc là <b>đại diện</b> của cả nhóm.</li>
+<li><code>root(u)</code>: đi lên gốc, đồng thời <b>nén đường truyền</b> — trỏ mọi đỉnh trên đường đi thẳng về gốc, nên lần tìm sau gần như O(1).</li>
+<li><code>un(u,v)</code>: đặt gốc của nhóm này làm con của gốc nhóm kia.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Khởi tạo <code>par[i] = i</code> cho mọi phần tử (mỗi phần tử là nhóm riêng).</li>
+<li><code>root</code> đệ quy: nếu tự là gốc thì trả về, ngược lại gán <code>par[u] = root(par[u])</code>.</li>
+<li>Trước khi nối/hỏi, luôn chuẩn hoá qua <code>root</code> của cả hai đầu.</li>
+</ol>
+<pre><code>int par[1000005];
+
+int root(int u){
+	if (par[u] == u) return u;
+	return par[u] = root(par[u]);
+}
+
+void un(int u, int v){
+	u = root(u);
+	v = root(v);
+	if (u != v) par[u] = v;
+}
+
+int main(){
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	int n, q;
+	cin &gt;&gt; n &gt;&gt; q;
+	for (int i = 1; i &lt;= n; i++) par[i] = i;
+	while (q--){
+		int type, x, y;
+		cin &gt;&gt; type &gt;&gt; x &gt;&gt; y;
+		if (type == 1) un(x, y);
+		else cout &lt;&lt; (root(x) == root(y) ? 1 : 0) &lt;&lt; &quot;\n&quot;;
+	}
+}</code></pre>
+<h3>Lưu ý</h3>
+<ul><li>Không nén đường truyền vẫn đúng nhưng có thể thoái hoá thành O(n) mỗi thao tác — luôn giữ dòng nén.</li>
+<li>Đếm số nhóm còn lại: đếm <code>i</code> mà <code>root(i) == i</code>.</li></ul>
+
+<div class="sim" data-sim="dsu"></div>
+<hr>
+<p class="pagenav"><a href="08-dijkstra.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="10-cau-khop.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 9/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

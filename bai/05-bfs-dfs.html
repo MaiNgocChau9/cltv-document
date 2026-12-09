@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5. BFS – DFS và thành phần liên thông — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 5. BFS – DFS và thành phần liên thông</p>
+<h2>5. BFS – DFS và thành phần liên thông <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">O(V+E)</span></p>
+
+<p><b>Bài toán.</b> Duyệt toàn bộ đồ thị: đỉnh nào tới được từ nguồn, đồ thị có mấy vùng liên thông, cần thêm bao nhiêu cạnh để nối chúng lại.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li><b>BFS</b> (hàng đợi): lan theo từng lớp — nguồn, kề của nguồn, kề của kề, ...</li>
+<li><b>DFS</b> (đệ quy): đi sâu một nhánh tới cùng rồi quay lui.</li>
+<li>Cả hai đều dùng <code>visited[]</code> để mỗi đỉnh xử lý đúng một lần. Mỗi lần duyệt từ đỉnh chưa thăm = <b>đúng một thành phần liên thông</b>.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Danh sách kề <code>vector&lt;int&gt; a[N]</code>. Đồ thị vô hướng: thêm cả hai chiều; có hướng: một chiều.</li>
+<li>BFS: đánh dấu <code>visited[st]=1</code> <b>ngay khi push</b> (không phải khi pop) để đỉnh không vào hàng đợi hai lần.</li>
+<li>Lặp <code>i = 1..n</code>: đỉnh chưa thăm thì duyệt từ đó và tăng số thành phần.</li>
+</ol>
+<pre><code>int n, m;
+vector&lt;int&gt; a[100005];
+bool visited[100005];
+
+void bfs(int st){
+	queue&lt;int&gt; q;
+	q.push(st);
+	visited[st] = 1; // danh dau NGAY khi push
+	while (!q.empty()){
+		int u = q.front();
+		q.pop();
+		for (int v : a[u]){
+			if (!visited[v]){
+				visited[v] = 1;
+				q.push(v);
+			}
+		}
+	}
+}
+
+void dfs(int u){
+	visited[u] = 1;
+	for (int v : a[u]) if (!visited[v]) dfs(v);
+}
+
+int main(){
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	cin &gt;&gt; n &gt;&gt; m;
+	for (int i = 0; i &lt; m; i++){
+		int u, v;
+		cin &gt;&gt; u &gt;&gt; v;
+		a[u].push_back(v);
+		a[v].push_back(u); // vo huong: them ca chieu nguoc
+	}
+	int comp = 0;
+	for (int i = 1; i &lt;= n; i++){
+		if (!visited[i]){
+			comp++;
+			bfs(i);
+		}
+	}
+	cout &lt;&lt; comp &lt;&lt; &quot;\n&quot;; // so thanh phan; can them comp-1 canh de noi het
+}</code></pre>
+<h3>Lưu ý</h3>
+<ul><li>Đỉnh cô lập vẫn là một thành phần.</li>
+<li>DFS đệ quy tràn stack khi <code>n ~ 1e6</code> → đổi sang BFS.</li></ul>
+
+<div class="sim" data-sim="bfs"></div>
+<hr>
+<p class="pagenav"><a href="04-quay-lui.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="06-bfs-duong-ngan-nhat.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 5/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

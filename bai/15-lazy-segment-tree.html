@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15. Lazy Segment Tree — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 15. Lazy Segment Tree</p>
+<h2>15. Lazy Segment Tree <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">cộng đoạn · tổng đoạn · push()</span></p>
+
+<p><b>Bài toán.</b> Cộng một hằng số lên <b>cả đoạn</b> và hỏi tổng trên đoạn, xen kẽ (range add, range sum) — bài toán mà cây thường ở trang trước không làm nổi.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Cộng cả đoạn <code>[2..4]</code> mà đi xuống từng lá là quá chậm. Thay vào đó, tại nút phủ kín ta <b>ghi nợ</b> vào <code>lazy[id]</code> và dừng đệ quy.</li>
+<li><code>lazy[id]</code> = "con cháu của nút này còn nợ cộng thêm ngần này, chưa lan xuống". Nhờ ghi nợ, nút vẫn đúng tổng của đoạn mình phủ.</li>
+<li>Trước khi đi xuống con (đệ quy tiếp), phải <code>push</code>: truyền nợ xuống hai con rồi xóa nợ ở nút hiện tại.</li>
+</ul>
+<h3>So với hai trang trước — chọn cái nào?</h3>
+<table>
+<tr><th></th><th>BIT (13)</th><th>Seg thường (14)</th><th>Lazy Seg (trang này)</th></tr>
+<tr><td>Cập nhật</td><td>điểm</td><td>điểm</td><td><b>cả đoạn</b></td></tr>
+<tr><td>Truy vấn</td><td>chỉ tiền tố</td><td>đoạn bất kỳ (tổng/max)</td><td>đoạn bất kỳ</td></tr>
+<tr><td>Độ phức tạp</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+</table>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Thêm mảng <code>lazy[id]</code> (khởi tạo 0) bên cạnh <code>tree[id]</code>.</li>
+<li><b>Bắt buộc dùng chung một quy ước</b>: cộng đoạn <code>[l,r]</code> thêm <code>val</code> ⇒ <code>tree[id] += val * (r-l+1)</code> và <code>lazy[id] += val</code>.</li>
+<li><code>push</code>: cộng nợ xuống từng con theo đúng độ dài đoạn con, rồi xóa nợ hiện tại.</li>
+<li>Cả <code>update</code> lẫn <code>query</code> đều gọi <code>push</code> trước khi đi xuống con; quay lên gộp <code>tree[id] = tree[trái] + tree[phải]</code>.</li>
+</ol>
+<div class="note"><b>Chạy tay:</b> <code>a = [1,2,3,4,5]</code>, cộng 10 lên <code>[2..4]</code> → mảng phải là <code>[1,12,13,14,5]</code>, tổng 45. Nút gốc phủ <code>[1,5]</code> không phủ kín đoạn cần cộng nên đi xuống; nút <code>[2,3]</code> phủ kín đoạn <code>[2,3]</code> và lá 4 phủ kín đoạn <code>[4,4]</code> — mỗi nút ghi nợ cho phần của nó rồi dừng, không chạm các lá bên dưới <code>[2,3]</code>. Hỏi tổng <code>[2..4]</code> = 12+13+14 = <b>39</b> — lấy trực tiếp từ các nút đã ghi nợ, không cần xuống lá.</div>
+<pre><code>ll n, q, t, a, b;
+ll tree[5000005], lazy[5000005];
+
+void push(ll id, ll l, ll r) {
+    if (lazy[id]==0) return;
+    ll mid = (l + r) / 2;
+    tree[id*2]   += lazy[id] * (mid - l + 1);
+    tree[id*2+1] += lazy[id] * (r - mid);
+    lazy[id*2]   += lazy[id];
+    lazy[id*2+1] += lazy[id];
+    lazy[id] = 0;
+}
+
+void update(ll id, ll l, ll r, ll u, ll v, ll val) {
+    if (r &lt; u || v &lt; l) return;
+    if (u &lt;= l &amp;&amp; r &lt;= v) {
+        tree[id] += val * (r - l + 1);
+        lazy[id] += val;
+        return;
+    }
+    push(id, l, r);
+    ll mid = (l + r) / 2;
+    update(id*2, l, mid, u, v, val);
+    update(id*2+1, mid+1, r, u, v, val);
+    tree[id] = tree[id*2] + tree[id*2+1];
+}
+
+ll query(ll id, ll l, ll r, ll u, ll v) {
+    if (r &lt; u || v &lt; l) return 0;
+    if (u &lt;= l &amp;&amp; r &lt;= v) return tree[id];
+    push(id, l, r);
+    ll mid = (l + r) / 2;
+    return query(id*2, l, mid, u, v) + query(id*2+1, mid+1, r, u, v);
+}
+
+int main(){
+    ios_base::sync_with_stdio(0);
+    cin.tie(0);
+    cin &gt;&gt; n &gt;&gt; q;
+    for (ll i = 1; i &lt;= n; i++){
+        ll x;
+        cin &gt;&gt; x;
+        update(1, 1, n, i, i, x);
+    }
+    while (q--){
+        cin &gt;&gt; t &gt;&gt; a &gt;&gt; b;
+        if (t == 1){
+            ll x;
+            cin &gt;&gt; x;
+            update(1, 1, n, a, b, x);
+        }
+        else cout &lt;&lt; query(1, 1, n, a, b) &lt;&lt; &quot;\n&quot;;
+    }
+}</code></pre>
+<h3>Lỗi hay gặp nhất</h3>
+<ul>
+<li>Quên <code>push</code> trong <b>query</b> (nhiều người chỉ push trong update) → đáp án thiếu phần nợ của nút cha.</li>
+<li>Nhân thiếu độ dài đoạn khi cộng vào con: <code>lazy * (mid-l+1)</code> chứ không phải chỉ <code>lazy</code>.</li>
+<li>Bài <b>gán đoạn</b> (set = v) không dùng phép cộng dồn này: cần biến <code>hasLazy</code> ghi đè và push ghi đè theo.</li>
+</ul>
+
+<div class="sim" data-sim="lazy"></div>
+<hr>
+<p class="pagenav"><a href="14-segment-tree.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="16-chon-thuat-toan.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 15/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

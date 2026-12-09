@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8. Dijkstra — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 8. Dijkstra</p>
+<h2>8. Dijkstra <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">có trọng số ≥ 0 · O((V+E) log V)</span></p>
+
+<p><b>Bài toán.</b> Đường ngắn nhất trên đồ thị <b>có trọng số không âm</b> từ một nguồn, đôi khi cần in cả đường đi.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Luôn chốt đỉnh có <code>dist</code> nhỏ nhất trong các đỉnh chưa chốt — đỉnh đó không thể được cải thiện nữa (mọi đường khác đều qua đỉnh ≥ nó rồi cộng thêm trọng số ≥ 0). Trong code không có mảng "đã chốt" riêng: đỉnh được coi là chốt khi được pop với <code>d == dist[u]</code>; các mẫu cũ trong pq bị dòng <code>if (d &gt; dist[u]) continue;</code> bỏ qua.</li>
+<li><code>priority_queue</code> nhỏ nhất (<code>greater</code>) cung cấp đỉnh đó ở mỗi bước.</li>
+<li>Mỗi cạnh được <b>nới lỏng</b>: đi qua <code>u</code> rẻ hơn đường cũ tới <code>v</code> thì cập nhật <code>dist[v]</code> và <code>par[v]</code>.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li><code>dist[i] = 1e18</code> cho mọi đỉnh, <code>dist[s] = 0</code>, push cặp <code>(0, s)</code>.</li>
+<li>Pop đỉnh nhỏ nhất <code>(d,u)</code>; nếu <code>d &gt; dist[u]</code> thì đây là mẫu cũ (dist[u] vừa được cải thiện sau khi push mẫu này) — bỏ qua.</li>
+<li>Duyệt kề: rẻ hơn thì cập nhật và push mẫu mới.</li>
+</ol>
+<pre><code>int n, m;
+vector&lt;pair&lt;ll,int&gt;&gt; g[100005]; // canh: {dinh dich, trong so}
+ll dist[100005];
+int par[100005];
+
+void dt(int s){
+	for (int i = 1; i &lt;= n; i++) dist[i] = 1e18;
+	priority_queue&lt;pair&lt;ll,int&gt;, vector&lt;pair&lt;ll,int&gt;&gt;, greater&lt;pair&lt;ll,int&gt;&gt;&gt; pq;
+	dist[s] = 0;
+	pq.push({0, s});
+	while (!pq.empty()){
+		ll d = pq.top().first;
+		int u = pq.top().second;
+		pq.pop();
+		if (d &gt; dist[u]) continue;
+		for (auto e : g[u]){
+			int v = e.first;
+			int w = e.second;
+			if (dist[u] + w &lt; dist[v]){
+				dist[v] = dist[u] + w;
+				par[v] = u;
+				pq.push({dist[v], v});
+			}
+		}
+	}
+}</code></pre>
+<h3>Điều kiện &amp; lưu ý</h3>
+<ul>
+<li>Chỉ đúng khi trọng số <b>≥ 0</b>. Trọng số âm → thuật toán khác (Bellman-Ford, ngoài phạm vi tài liệu này).</li>
+<li><code>dist[t] == 1e18</code> = không tới được. Đừng in đường đi trong trường hợp này.</li>
+<li>Nhiều query từ nhiều nguồn khác nhau: chạy Dijkstra riêng cho từng nguồn — cân nhắc độ phức tạp trước khi làm vậy.</li>
+</ul>
+
+<div class="sim" data-sim="dijkstra"></div>
+<hr>
+<p class="pagenav"><a href="07-bfs-luoi.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="09-dsu.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 8/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

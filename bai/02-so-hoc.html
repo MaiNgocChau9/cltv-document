@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. Số học: nguyên tố, thừa số, luỹ thừa — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 2. Số học: nguyên tố, thừa số, luỹ thừa</p>
+<h2>2. Số học: nguyên tố, thừa số, luỹ thừa <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">sàng · SPF · gcd · lt()</span></p>
+
+<p><b>Bài toán.</b> Kiểm tra số nguyên tố, phân tích một số thành thừa số nguyên tố, tính ước chung, và luỹ thừa modulo — với giới hạn tới 1e6 (đôi khi 1e18) và nhiều truy vấn.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li><b>Sàng Eratosthenes:</b> tiền xử lý một lần — loại mọi bội số của từng số nguyên tố — rồi trả lời "có phải nguyên tố?" trong O(1).</li>
+<li><b>SPF</b> (ước nguyên tố nhỏ nhất): mỗi hợp số lưu nguyên tố đầu tiên chia hết nó; phân tích thừa số = lặp phép chia cho SPF.</li>
+<li><b>Luỹ thừa modulo:</b> nhân đôi nhị phân — xử lý từng bit của số mũ: bit 1 thì nhân đáp án, mỗi vòng bình phương cơ số.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li><code>sang(ma)</code>: với mỗi <code>i</code> chưa bị đánh dấu, đánh dấu mọi bội số <code>j = i*i, i*i+i, ...</code></li>
+<li><code>check(n)</code> cho số vượt giới hạn sàng: thử chia tới <code>sqrt(n)</code>.</li>
+<li>SPF: nếu <code>sa[j] == j</code> (j chưa có ước nhỏ hơn) thì gán <code>sa[j] = i</code>.</li>
+</ol>
+<pre><code>int sa[1000005];
+
+void sang(int ma){
+	sa[0] = 1;
+	sa[1] = 1;
+	for (int i = 2; 1LL * i * i &lt;= ma; i++) if (sa[i] == 0) for (int j = i * i; j &lt;= ma; j += i) sa[j] = 1;
+}
+
+bool check(ll n){
+	if (n &lt; 2) return false;
+	for (ll i = 2; i * i &lt;= n; i++) if (n % i == 0) return false;
+	return true;
+}
+
+ll lt(ll a, ll b, ll M){
+	ll ans = 1;
+	while (b &gt; 0){
+		if (b &amp; 1) ans = ans * a % M;
+		a = a * a % M;
+		b &gt;&gt;= 1;
+	}
+	return ans;
+}</code></pre>
+<p><b>SPF (phân tích thừa số)</b> — mảng <code>spf[x]</code> giữ ước nguyên tố nhỏ nhất của x; có nó thì phân tích thừa số chỉ là lặp phép chia:</p>
+<pre><code>int spf[1000005];
+for (int i = 2; i &lt;= 1000000; i++) spf[i] = i;
+for (int i = 2; 1LL * i * i &lt;= 1000000; i++) if (spf[i] == i) for (int j = i * i; j &lt;= 1000000; j += i) if (spf[j] == j) spf[j] = i;
+
+// phan tich x: p = spf[x]; dem so lan chia het cho p, roi x /= p, lap lai
+while (x &gt; 1){
+	int p = spf[x], cnt = 0;
+	while (x % p == 0){
+		cnt++;
+		x /= p;
+	}
+	// p la mot thua so nguyen to voi so mu cnt
+}</code></pre>
+<div class="note"><b>Đọc code thế nào:</b> khi <code>b</code> chẵn, bình phương cơ số và giảm một nửa số mũ; khi lẻ, nhân thêm cơ số vào đáp án trước — đúng bản chất <code>a^b = a^(b/2) * a^(b/2) (* a)</code>.</div>
+<h3>Độ phức tạp &amp; lưu ý</h3>
+<ul>
+<li>Sàng: O(n log log n). <code>lt</code>: O(log b) phép nhân.</li>
+<li><code>i*i</code> dễ tràn <code>int</code>: ép <code>1LL*i*i</code> khi giới hạn lớn.</li>
+<li>GCD có sẵn <code>std::gcd</code> trong bits; LCM = <code>a / gcd(a,b) * b</code> (chia trước để khỏi tràn).</li>
+</ul>
+
+<hr>
+<p class="pagenav"><a href="01-nen-tang.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="03-mang-doan.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 2/18</p>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

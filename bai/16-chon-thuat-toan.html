@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16. Chọn thuật toán theo dấu hiệu đề — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 16. Chọn thuật toán theo dấu hiệu đề</p>
+<h2>16. Chọn thuật toán theo dấu hiệu đề <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">bảng tra nhanh</span></p>
+
+<h3>Nguyên tắc</h3>
+<p>Đọc kỹ ba yếu tố rồi mới chọn: <b>(1) dữ liệu có đổi giữa chừng không, (2) trọng số/chu trình có bị cấm không, (3) cần in cả đường đi hay chỉ đáp án.</b> Bảng dưới xếp theo dấu hiệu nhìn thấy trong đề.</p>
+<pre><code>DAU HIEU TRONG DE                            THUAT TOAN         TRANG
+---------------------------------------------------------------
+Nguyen to / thua so toi 1e6                  sang + SPF          02
+Tong doan tinh, nhieu query                  tien to             03
+Liet ke moi cau hinh, n nho                  quay lui            04
+Duyet do thi, dem thanh phan                 BFS / DFS           05
+Ngan nhat theo so canh, in duong di          BFS + par           06
+Luoi / ban co, nhieu nguon cung luc          BFS luoi            07
+Trong so &gt;= 0, duong ngan nhat co trong so   Dijkstra            08
+Noi nhom, hoi cung nhom                      DSU                 09
+Canh cat ra la vo do thi                     cau                 10
+Dinh cat ra la tach do thi                   khop                10
+Do thi co huong, vong kin / khong doi chieu  SCC                 11
+Thu tu phu thuoc, duong dai nhat (DAG)       topo + DP           12
+Cong diem + tong tien to online              BIT                 13
+Doi diem, tong/max doan online               Segment Tree        14
+Cong doan + tong doan online                 Lazy Segment Tree   15</code></pre>
+<h3>Ba câu hỏi tự kiểm tra trước khi code</h3>
+<ol>
+<li>Trọng số có âm không? Có chu trình không? — quyết định Dijkstra/topo có hợp lệ.</li>
+<li>Mảng có bị sửa giữa các truy vấn không? — quyết định tiền tố tĩnh hay BIT/cây đoạn.</li>
+<li>Cần đường đi cụ thể hay chỉ giá trị? — cần đường đi thì luôn lưu <code>par[]</code>.</li>
+</ol>
+
+<hr>
+<p class="pagenav"><a href="15-lazy-segment-tree.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="17-roadmap.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 16/18</p>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

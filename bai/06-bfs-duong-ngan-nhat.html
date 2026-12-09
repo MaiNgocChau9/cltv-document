@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6. BFS đường ngắn nhất và truy vết — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 6. BFS đường ngắn nhất và truy vết</p>
+<h2>6. BFS đường ngắn nhất và truy vết <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">không trọng số · par[]</span></p>
+
+<p><b>Bài toán.</b> Tìm đường đi ít cạnh nhất từ nguồn tới đích (đồ thị <b>không</b> có trọng số) và in cả đường đi đó.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>BFS duyệt theo lớp nên <b>lần đầu chạm một đỉnh là đường ngắn nhất tới đỉnh đó</b>.</li>
+<li><code>d[v]</code> lưu khoảng cách; <code>d[v] = -1</code> nghĩa là chưa tới.</li>
+<li><code>par[v]</code> lưu đỉnh ngay trước v trên đường đi — truy vết ngược từ đích rồi <code>reverse</code>.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Khởi tạo mọi <code>d = -1</code>, <code>d[st] = 0</code>.</li>
+<li>Lấy <code>u</code> khỏi hàng đợi; với mỗi kề <code>v</code> chưa có <code>d</code>: gán <code>d[v] = d[u]+1</code>, <code>par[v] = u</code>, push.</li>
+<li>Để in đường: đi ngược <code>par</code> từ đích về nguồn, thu vào vector, đảo ngược.</li>
+</ol>
+<pre><code>int n, m;
+vector&lt;int&gt; a[100005];
+int d[100005], par[100005];
+
+void bfs(int st){
+	memset(d, -1, sizeof(d));
+	queue&lt;int&gt; q;
+	q.push(st);
+	d[st] = 0;
+	while (!q.empty()){
+		int u = q.front();
+		q.pop();
+		for (int v : a[u]){
+			if (d[v] == -1){
+				d[v] = d[u] + 1;
+				par[v] = u;
+				q.push(v);
+			}
+		}
+	}
+}
+
+int main(){
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	cin &gt;&gt; n &gt;&gt; m;
+	for (int i = 0; i &lt; m; i++){
+		int u, v;
+		cin &gt;&gt; u &gt;&gt; v;
+		a[u].push_back(v);
+		a[v].push_back(u);
+	}
+	bfs(1);
+	if (d[n] == -1){
+		cout &lt;&lt; &quot;IMPOSSIBLE\n&quot;;
+		return 0;
+	}
+	vector&lt;int&gt; path;
+	for (int v = n; v != 0; v = par[v]) path.push_back(v);
+	reverse(path.begin(), path.end());
+	cout &lt;&lt; path.size() &lt;&lt; &quot;\n&quot;;
+	for (int v : path) cout &lt;&lt; v &lt;&lt; &#x27; &#x27;;
+}</code></pre>
+<div class="note"><b>Hai ứng dụng cùng khung:</b> <i>cây BFS</i> — kiểm tra mọi đỉnh có tới được không rồi in <code>par</code>; <i>đồ thị hai phía</i> — tô màu 1/2 thay <code>d</code>, đỉnh kề cùng màu thì không phải hai phía.</div>
+
+<hr>
+<p class="pagenav"><a href="05-bfs-dfs.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="07-bfs-luoi.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 6/18</p>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>

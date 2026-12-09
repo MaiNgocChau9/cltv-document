@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4. Quay lui (backtracking) — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 4. Quay lui (backtracking)</p>
+<h2>4. Quay lui (backtracking) <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">chọn → đệ quy → bỏ chọn</span></p>
+
+<p><b>Bài toán.</b> Liệt kê mọi cấu hình thỏa một điều kiện: hoán vị, tập con, xâu nhị phân, cách xếp... với <code>n</code> nhỏ.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Xây cấu hình <b>từng vị trí một</b>: thử một lựa chọn, đi sâu vào lựa chọn đó, xong thì <b>bỏ lựa chọn</b> và thử cái khác.</li>
+<li>Ba biến luôn đi cùng nhau: mảng kết quả <code>s</code>, độ dài đang xây <code>idx</code>, mảng cấm <code>used[]</code>.</li>
+<li>Ba bài tập con/hoán vị/xâu chỉ khác nhau ở <i>thứ tự thử lựa chọn</i>, khung đệ quy giữ nguyên.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Viết hàm đệ quy <code>doit()</code> không tham số (dùng biến toàn cục <code>idx, used, s</code>).</li>
+<li>Điểm dừng: <code>idx == k</code> → in cấu hình hiện tại rồi <code>return</code>.</li>
+<li>Thử mọi ứng viên chưa dùng: đặt vào <code>s[idx]</code>, đánh dấu, tăng <code>idx</code>, gọi đệ quy, rồi <b>hoàn nguyên hai thao tác</b>.</li>
+</ol>
+<pre><code>ll n, k, s[100005], idx, used[100005];
+
+void doit(){
+	if (idx == k){
+		for (int i = 0; i &lt; idx; i++) cout &lt;&lt; s[i] &lt;&lt; &#x27; &#x27;;
+		cout &lt;&lt; &quot;\n&quot;;
+		return;
+	}
+	for (int i = 1; i &lt;= n; i++){
+		if (!used[i]){
+			s[idx] = i;
+			used[i] = 1;
+			idx++;
+			doit();
+			idx--;
+			used[i] = 0; // hoan nguyen: cho phep dung lai i o nhanh khac
+		}
+	}
+}
+
+int main(){
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	cin &gt;&gt; n &gt;&gt; k;
+	doit();
+}</code></pre>
+<h3>Độ phức tạp &amp; lưu ý</h3>
+<ul><li>Hoán vị: <code>n!</code> cấu hình; tập con: <code>2^n</code>. Chỉ chạy được khi <code>n ≤ ~20</code>.</li>
+<li>Tìm tổng bằng K: cộng dồn tổng hiện tại làm tham số phụ, cắt nhánh ngay khi vượt K.</li>
+<li>Quên hoàn nguyên (<code>used[i]=0</code>) là lỗi phổ biến nhất — thử lại bằng bài n=3, k=2 phải ra 6 dòng.</li></ul>
+
+<div class="sim" data-sim="backtrack"></div>
+<hr>
+<p class="pagenav"><a href="03-mang-doan.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="05-bfs-dfs.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 4/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

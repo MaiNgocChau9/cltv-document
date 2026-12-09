@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13. BIT (Fenwick) — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 13. BIT (Fenwick)</p>
+<h2>13. BIT (Fenwick) <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">cộng điểm · tổng tiền tố · O(log n)</span></p>
+
+<p><b>Bài toán.</b> Mảng thay đổi liên tục: cộng điểm vào một vị trí, hỏi tổng từ đầu tới một vị trí — xen kẽ nhau.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Tiền tố tĩnh trả lời O(1) nhưng cập nhật O(n). BIT là cấu trúc <b>trung gian</b>: cập nhật và truy vấn đều O(log n).</li>
+<li>Ô <code>bit[i]</code> lưu tổng của một <b>khối</b> có độ dài là lũy thừa 2 lớn nhất trong <code>i</code> — chính là <code>i &amp; -i</code> (bit 1 thấp nhất).</li>
+<li><b>Cập nhật</b> đi lên: <code>i += i &amp; -i</code> (tới các khối lớn hơn bao phủ i).</li>
+<li><b>Truy vấn</b> đi xuống: <code>i -= i &amp; -i</code> (bóc từng khối trong tiền tố).</li>
+</ul>
+<h3>Cách cài đặt &amp; ví dụ chạy tay</h3>
+<ol>
+<li>Đánh số <b>1-based</b>. Mảng <code>bit</code> khởi tạo 0.</li>
+<li>Cập nhật tại <code>x</code>: lặp cộng vào <code>bit[x]</code>, rồi <code>x += x &amp; -x</code> cho tới khi vượt <code>n</code>.</li>
+<li>Tổng <code>[1..x]</code>: lặp cộng dồn <code>bit[x]</code>, rồi <code>x -= x &amp; -x</code> cho tới 0.</li>
+</ol>
+<div class="note"><b>Chạy tay</b> (n=8, cộng 5 vào vị trí 3): <code>i=3 (011)</code> → cộng <code>bit[3]</code>, <code>i += 1</code> → <code>i=4 (100)</code> cộng <code>bit[4]</code>, <code>i += 4</code> → <code>i=8</code> cộng <code>bit[8]</code>, <code>i += 8</code> vượt n, dừng. Hỏi tiền tố 6: <code>bit[6] + bit[4]</code> — đúng các khối phủ <code>[1..6]</code>.</div>
+<pre><code>ll n;
+ll bit[5000005];
+
+void update(ll x, ll val){
+	for (; x &lt;= n; x += x &amp; -x) bit[x] += val;
+}
+
+ll query(ll x){ // tong [1..x]
+	ll res = 0;
+	for (; x; x -= x &amp; -x) res += bit[x];
+	return res;
+}</code></pre>
+<h3>Khi nào dùng / không dùng</h3>
+<ul><li>Phép toán cần <b>nghịch đảo</b> (cộng, xor). Max/min không nghịch đảo được → Segment Tree.</li>
+<li>Chỉ cần cộng <b>điểm</b> + tổng tiền tố: BIT gọn và nhanh hơn cây đoạn.</li></ul>
+
+<div class="sim" data-sim="bit"></div>
+<hr>
+<p class="pagenav"><a href="12-topo-dag.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="14-segment-tree.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 13/18</p>
+</div>
+<script src="../assets/app.js"></script>
+<script src="../assets/sims.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7. BFS trên lưới, đa nguồn, quân mã — Tài liệu thuật toán</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../index.html">Trang chủ</a> &raquo; 7. BFS trên lưới, đa nguồn, quân mã</p>
+<h2>7. BFS trên lưới, đa nguồn, quân mã <label><input type="checkbox" class="done"> đã đọc</label></h2>
+<p><span class="tag">dx/dy · queue&amp;lt;pair&amp;gt;</span></p>
+
+<p><b>Bài toán.</b> Di chuyển trên bàn cờ/lưới có vật cản, tính khoảng cách tới biên, hoặc nhiều điểm bắt đầu cùng lúc.</p>
+<h3>Ý tưởng cốt lõi</h3>
+<ul>
+<li>Lưới chính là đồ thị ẩn: đỉnh = ô, cạnh = bước đi hợp lệ. BFS cũ nguyên vẹn, chỉ thay cách sinh đỉnh kề bằng <code>dx/dy</code>.</li>
+<li>Hàng đợi chứa cặp <code>(x,y)</code> kiểu <code>pair&lt;int,int&gt;</code>; lấy ra bằng <code>.first/.second</code>.</li>
+<li><b>Đa nguồn:</b> nạp <i>tất cả</i> điểm bắt đầu vào queue ngay từ đầu → khoảng cách tính từ điểm nguồn gần nhất, chỉ một lần duyệt.</li>
+</ul>
+<h3>Cách cài đặt</h3>
+<ol>
+<li>Khai báo <code>dx[] = {1, -1, 0, 0}</code>, <code>dy[] = {0, 0, 1, -1}</code>; quân mã dùng 8 hướng riêng.</li>
+<li>Với mỗi ô kề: kiểm tra trong biên → chưa thăm → đi được (đúng điều kiện ô) mới push.</li>
+<li>Đánh dấu <code>visited</code> ngay khi push, kèm <code>dist</code> tăng 1 theo ô cha.</li>
+</ol>
+<pre><code>int n, m;
+bool bad[1005][1005], visited[1005][1005];
+int dist[1005][1005];
+int dx[] = {1, -1, 0, 0};
+int dy[] = {0, 0, 1, -1};
+
+void bfs(int sx, int sy){
+    queue&lt;pair&lt;int,int&gt;&gt; q;
+    q.push({sx, sy});
+    visited[sx][sy] = 1;
+    while (!q.empty()){
+        int u = q.front().first, v = q.front().second;
+        q.pop();
+        for (int i = 0; i &lt; 4; i++){
+            int nu = u + dx[i], nv = v + dy[i];
+            if (nu &lt; 0 || nu &gt;= n || nv &lt; 0 || nv &gt;= m) continue;
+            if (visited[nu][nv] || bad[nu][nv]) continue;
+            visited[nu][nv] = 1;
+            dist[nu][nv] = dist[u][v] + 1;
+            q.push({nu, nv});
+        }
+    }
+}</code></pre>
+<h3>Nhớ nhanh</h3>
+<ul>
+<li>Loang theo vùng cùng giá trị: điều kiện ô đi được đổi thành <code>val[nu][nv] == val[sx][sy]</code>, đếm số ô trở thành diện tích vùng.</li>
+<li>Đa nguồn: thay hai dòng khởi tạo trong <code>bfs(sx, sy)</code> bằng vòng lặp push mọi điểm nguồn vào queue, đặt <code>visited = 1</code> và <code>dist = 0</code> cho từng điểm — phần thân vòng lặp giữ nguyên.</li>
+</ul>
+
+<hr>
+<p class="pagenav"><a href="06-bfs-duong-ngan-nhat.html">&laquo; Trang trước</a> &nbsp;|&nbsp; <a href="../index.html">Mục lục</a> &nbsp;|&nbsp; <a href="08-dijkstra.html">Trang sau &raquo;</a></p>
+<p class="foot">Tài liệu thuật toán — mục 7/18</p>
+</div>
+<script src="../assets/app.js"></script>
+</body>
+</html>
